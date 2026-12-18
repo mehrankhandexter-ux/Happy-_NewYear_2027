@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080808">
+<title>A New Year Surprise for Arghan</title>
+<style>
+:root{--gold:#d8b56a;--gold2:#f5dfaa;--black:#080808;--muted:#b9ad96}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(ellipse at top,#211a0d 0%,#090909 48%,#050505 100%);color:#f8f1e5;font-family:Georgia,'Times New Roman',serif;min-height:100vh}
+button{font:inherit;cursor:pointer}
+#stars{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.6}
+main{position:relative;z-index:1}
+section{min-height:100vh;padding:76px 20px;display:flex;align-items:center;justify-content:center}
+.panel{width:min(760px,100%);text-align:center;padding:clamp(24px,6vw,56px);border:1px solid rgba(216,181,106,.35);background:linear-gradient(145deg,rgba(28,24,16,.92),rgba(8,8,8,.92));box-shadow:0 20px 80px #0009;border-radius:22px}
+.eyebrow{color:var(--gold);letter-spacing:.28em;text-transform:uppercase;font:11px Arial,sans-serif}
+h1,h2{font-weight:400;line-height:1.15;margin:18px 0;color:var(--gold2)}
+h1{font-size:clamp(42px,9vw,78px)}
+h2{font-size:clamp(32px,7vw,52px)}
+p{line-height:1.8;color:#e5dccb;font-size:17px}
+.gold{color:var(--gold)}
+button,.btn{border:1px solid var(--gold);background:linear-gradient(135deg,#e8ca88,#a77c32);color:#15100a;padding:13px 25px;border-radius:999px;font-weight:bold;letter-spacing:.04em;box-shadow:0 6px 24px #d8b56a22}
+button:hover,.btn:hover{filter:brightness(1.12);transform:translateY(-1px)}
+input{width:min(300px,100%);padding:14px 16px;border:1px solid #80683e;border-radius:10px;background:#100e0a;color:#fff;text-align:center;font-size:16px;margin:10px 0 16px}
+.hidden{display:none!important}
+.small{font:12px Arial,sans-serif;color:var(--muted)}
+.rule{width:90px;height:1px;background:var(--gold);margin:24px auto}
+#countdown{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:28px 0}
+.timebox{min-width:78px;padding:15px 10px;border:1px solid #80683e;border-radius:12px;background:#100e0a}
+.timebox strong{display:block;font:32px Arial,sans-serif;color:var(--gold2)}
+.timebox span{font:10px Arial,sans-serif;letter-spacing:.15em;color:var(--muted)}
+.letter{white-space:pre-line;text-align:left;background:#f4ead3;color:#2b2112;padding:clamp(22px,5vw,42px);border-radius:5px;box-shadow:0 12px 40px #0009;line-height:1.85;font-size:16px}
+.letter p{color:#2b2112}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-top:26px}
+.photo{border:1px solid #8f713e;border-radius:12px;overflow:hidden;background:#15120c;min-height:190px;display:flex;align-items:center;justify-content:center;color:var(--gold);font:13px Arial,sans-serif;position:relative}
+.photo img{width:100%;height:220px;object-fit:cover;display:block}
+.photo span{position:absolute;bottom:0;left:0;right:0;padding:10px;background:#000a;color:#f4dfad}
+footer{padding:28px;text-align:center;color:#9e8b67;font-size:12px}
+#fireworks{position:fixed;inset:0;pointer-events:none;z-index:4}
+#musicBtn{position:fixed;right:14px;bottom:14px;z-index:5;padding:11px 15px;font:12px Arial,sans-serif}
+a{color:var(--gold)}
+@media(max-width:480px){section{padding:60px 14px}.panel{padding:26px 18px}.letter{font-size:15px}.timebox{min-width:68px}.timebox strong{font-size:27px}}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<canvas id="fireworks"></canvas>
+<button id="musicBtn" class="hidden" type="button">♫ Play music</button>
+<audio id="music" src="music.mp3" loop preload="none"></audio>
+<main>
+<section id="welcome">
+ <div class="panel">
+  <div class="eyebrow">A little surprise • 2027</div>
+  <h1>For <span class="gold">Arghan</span></h1>
+  <div class="rule"></div>
+  <p>Some words are better shared gently.<br>And some surprises are made with sincerity.</p>
+  <p class="small">A small page, with a heartfelt message.</p>
+  <button onclick="go('lock')">Open your surprise ✨</button>
+ </div>
+</section>
+<section id="lock" class="hidden">
+ <div class="panel">
+  <div class="eyebrow">A private little moment</div><h2>One tiny secret</h2>
+  <p>Enter the secret code to continue.</p>
+  <input id="pass" type="password" placeholder="Secret password" autocomplete="off">
+  <br><button onclick="unlock()">Unlock</button>
+  <p id="error" class="small" aria-live="polite"></p>
+  <p class="small">Hint: A name and the new year.</p>
+ </div>
+</section>
+<section id="home" class="hidden">
+ <div class="panel">
+  <div class="eyebrow">With warm wishes</div>
+  <h1>Happy New Year<br><span class="gold">2027</span></h1>
+  <p>Dear Arghan, may the year ahead bring you peace, happiness, good health and countless beautiful moments.</p>
+  <div class="rule"></div>
+  <div class="eyebrow">The countdown to a new beginning</div>
+  <div id="countdown">
+   <div class="timebox"><strong id="days">--</strong><span>DAYS</span></div>
+   <div class="timebox"><strong id="hours">--</strong><span>HOURS</span></div>
+   <div class="timebox"><strong id="mins">--</strong><span>MINUTES</span></div>
+   <div class="timebox"><strong id="secs">--</strong><span>SECONDS</span></div>
+  </div>
+  <p class="small">Countdown is set to midnight, 1 January 2027 (Pakistan time).</p>
+  <button onclick="go('letter')">Read a little note</button>
+ </div>
+</section>
+<section id="letter" class="hidden">
+ <div class="panel">
+  <div class="eyebrow">A message from the heart</div><h2>A sincere note</h2>
+  <div class="letter">Assalam-o-Alaikum!
+
+Umeed karta hoon aap khairiyat se hongi. 🙂
+
+Main sirf itna kehna chahta hoon ke kal jo misunderstanding hui thi, main use clear karna chahta hoon.
+
+Mera maqsad aapko hurt karna ya aap par kisi bhi qisam ka shak karna bilkul nahi tha. Mere sawal ka jo bhi matlab tha, aapne kal bohat achhe aur asaan alfaz mein clear kar diya tha.
+
+Jo baatein aapko buri lagin, unke liye main sincerely sorry kehta hoon. 😞 Aapne meri baaton ko lekar jo samjha, mera hargiz woh matlab nahi tha. Lekin phir bhi agar meri kisi baat se aapka dil dukha hai to I'm really sorry.
+
+Main nahi chahta ke hamare darmiyan koi misunderstanding rahe. Umeed hai aap meri baat samjhein gi. 🙂</div>
+  <div class="rule"></div><p class="gold">With respect and best wishes.</p>
+  <button onclick="go('gallery')">Continue</button>
+ </div>
+</section>
+<section id="gallery" class="hidden">
+ <div class="panel">
+  <div class="eyebrow">Little moments</div><h2>Memories</h2>
+  <p>Add your own photos by uploading them to the GitHub repository as <b>photo1.jpg</b>, <b>photo2.jpg</b> and <b>photo3.jpg</b>.</p>
+  <div class="gallery">
+   <div class="photo"><img src="photo1.jpg" alt="Memory one" onerror="this.remove();this.parentElement.insertAdjacentHTML('afterbegin','<span class=&quot;placeholder&quot;>Add photo1.jpg</span>')"><span>Memory 01</span></div>
+   <div class="photo"><img src="photo2.jpg" alt="Memory two" onerror="this.remove();this.parentElement.insertAdjacentHTML('afterbegin','<span class=&quot;placeholder&quot;>Add photo2.jpg</span>')"><span>Memory 02</span></div>
+   <div class="photo"><img src="photo3.jpg" alt="Memory three" onerror="this.remove();this.parentElement.insertAdjacentHTML('afterbegin','<span class=&quot;placeholder&quot;>Add photo3.jpg</span>')"><span>Memory 03</span></div>
+  </div>
+  <p class="small">Only add photos you have permission to share. You can also leave these as elegant placeholders.</p>
+  <button onclick="go('final')">One last thing ✨</button>
+ </div>
+</section>
+<section id="final" class="hidden">
+ <div class="panel">
+  <div class="eyebrow">A fresh page • A kind beginning</div>
+  <h1>2027 <span class="gold">✨</span></h1>
+  <h2>Wishing you peace & happiness, Arghan.</h2>
+  <p>I hope the new year brings lighter days, beautiful surprises and reasons to smile.</p>
+  <div class="rule"></div>
+  <button onclick="celebrate()">Celebrate with fireworks 🎆</button>
+  <p class="small">Made with sincerity.</p>
+ </div>
+</section>
+</main>
+<footer> A New Year 2027 surprise • Made with care </footer>
+<script>
+// Change this code before publishing. This is a playful screen lock, NOT secure encryption.
+const SECRET_CODE = "AR2027";
+function go(id){
+ document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+ window.scrollTo({top:0,behavior:"smooth"});
+ if(id==="home"){document.getElementById("musicBtn").classList.remove("hidden");}
+}
+function unlock(){
+ const v=document.getElementById("pass").value.trim();
+ if(v.toUpperCase()===SECRET_CODE){document.getElementById("error").textContent="Unlocked ✨";go("home");}
+ else{document.getElementById("error").textContent="That code doesn't match. Try again.";}
+}
+document.getElementById("pass").addEventListener("keydown",e=>{if(e.key==="Enter")unlock();});
+const target=new Date("2027-01-01T00:00:00+05:00").getTime();
+function tick(){
+ let d=Math.max(0,target-Date.now());
+ const vals=[Math.floor(d/86400000),Math.floor(d/3600000)%24,Math.floor(d/60000)%60,Math.floor(d/1000)%60];
+ ["days","hours","mins","secs"].forEach((id,i)=>document.getElementById(id).textContent=String(vals[i]).padStart(2,"0"));
+}
+tick();setInterval(tick,1000);
+const music=document.getElementById("music"),musicBtn=document.getElementById("musicBtn");
+musicBtn.addEventListener("click",async()=>{try{if(music.paused){await music.play();musicBtn.textContent="♫ Pause music";}else{music.pause();musicBtn.textContent="♫ Play music";}}catch(e){musicBtn.textContent="Add music.mp3 first";}});
+const starCanvas=document.getElementById("stars"),starCtx=starCanvas.getContext("2d");
+function stars(){
+ starCanvas.width=innerWidth;starCanvas.height=innerHeight;starCtx.clearRect(0,0,starCanvas.width,starCanvas.height);
+ for(let i=0;i<95;i++){let x=Math.random()*starCanvas.width,y=Math.random()*starCanvas.height,r=Math.random()*1.5;starCtx.fillStyle=`rgba(230,195,120,${Math.random()*.65})`;starCtx.beginPath();starCtx.arc(x,y,r,0,Math.PI*2);starCtx.fill();}
+}stars();addEventListener("resize",stars);
+const fc=document.getElementById("fireworks"),ctx=fc.getContext("2d");let particles=[];
+function fit(){fc.width=innerWidth;fc.height=innerHeight}fit();addEventListener("resize",fit);
+function burst(x,y){for(let i=0;i<75;i++){let a=Math.random()*Math.PI*2,s=1+Math.random()*4;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:70+Math.random()*30});}}
+function animate(){ctx.clearRect(0,0,fc.width,fc.height);particles=particles.filter(p=>p.life>0);for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.025;p.life--;ctx.fillStyle=`rgba(238,195,105,${p.life/100})`;ctx.fillRect(p.x,p.y,3,3);}requestAnimationFrame(animate)}animate();
+function celebrate(){for(let i=0;i<7;i++)setTimeout(()=>burst(Math.random()*fc.width,Math.random()*fc.height*.65),i*280);}
+</script>
+</body>
+</html>
